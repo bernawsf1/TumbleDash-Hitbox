@@ -1,0 +1,108 @@
+local Players = game:GetService("Players")
+local RS = game:GetService("ReplicatedStorage")
+local player = Players.LocalPlayer
+local remote = RS:WaitForChild("AdminControl", 10)
+
+if not remote then
+    warn("AdminControl não encontrado")
+    return
+end
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "AdminPanel"
+gui.ResetOnSpawn = false
+gui.Parent = player:WaitForChild("PlayerGui")
+
+local function create(class, parent, props)
+    local obj = Instance.new(class)
+    for k, v in pairs(props) do
+        obj[k] = v
+    end
+    obj.Parent = parent
+    return obj
+end
+
+local purple = Color3.fromRGB(167, 139, 250)
+
+local panel = create("Frame", gui, {
+    Size = UDim2.fromOffset(320, 310),
+    Position = UDim2.new(0.5, -160, 0.5, -155),
+    BackgroundColor3 = Color3.fromRGB(16, 17, 23),
+    BorderSizePixel = 0,
+    Active = true,
+    Draggable = true,
+    ClipsDescendants = true
+})
+
+create("UICorner", panel, {
+    CornerRadius = UDim.new(0, 12)
+})
+
+create("UIStroke", panel, {
+    Color = purple,
+    Thickness = 1.5
+})
+
+create("TextLabel", panel, {
+    Size = UDim2.fromOffset(260, 45),
+    Position = UDim2.fromOffset(15, 5),
+    Text = "ADMIN CONTROL V2",
+    TextColor3 = purple,
+    BackgroundTransparency = 1,
+    Font = Enum.Font.GothamBold,
+    TextSize = 20
+})
+
+local function button(text, y, callback)
+    local b = create("TextButton", panel, {
+        Size = UDim2.fromOffset(290, 40),
+        Position = UDim2.fromOffset(15, y),
+        BackgroundColor3 = Color3.fromRGB(35, 36, 48),
+        TextColor3 = Color3.new(1, 1, 1),
+        Text = text,
+        Font = Enum.Font.GothamBold,
+        TextSize = 14
+    })
+
+    create("UICorner", b, {
+        CornerRadius = UDim.new(0, 8)
+    })
+
+    b.Activated:Connect(callback)
+    return b
+end
+
+button("NOCLIP ON", 65, function()
+    remote:FireServer("noclip")
+end)
+
+button("NOCLIP OFF", 115, function()
+    remote:FireServer("clip")
+end)
+
+button("SPEED 50", 165, function()
+    remote:FireServer("speed", 50)
+end)
+
+button("RESET SETTINGS", 215, function()
+    remote:FireServer("reset")
+end)
+
+local mini = create("TextButton", panel, {
+    Size = UDim2.fromOffset(30, 30),
+    Position = UDim2.fromOffset(280, 10),
+    Text = "-",
+    TextColor3 = purple,
+    BackgroundTransparency = 1,
+    TextSize = 24
+})
+
+local minimized = false
+
+mini.Activated:Connect(function()
+    minimized = not minimized
+    panel.Size = UDim2.fromOffset(
+        320, minimized and 50 or 310
+    )
+    mini.Text = minimized and "+" or "-"
+end)
