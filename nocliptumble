@@ -1,0 +1,105 @@
+local Players = game:GetService("Players")
+local UIS = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+
+if not RunService:IsStudio() then return end
+
+local player = Players.LocalPlayer
+local enabled = false
+local holdMode = true
+local keybind = Enum.KeyCode.N
+local selectingKey = false
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "TumbleTestPanel"
+gui.ResetOnSpawn = false
+gui.Parent = player:WaitForChild("PlayerGui")
+
+local frame = Instance.new("Frame")
+frame.Size = UDim2.fromOffset(300, 240)
+frame.Position = UDim2.new(0.5, -150, 0.5, -120)
+frame.BackgroundColor3 = Color3.fromRGB(20, 16, 28)
+frame.Parent = gui
+
+Instance.new("UICorner", frame)
+
+local function button(text, y)
+    local b = Instance.new("TextButton")
+    b.Size = UDim2.new(1, -24, 0, 38)
+    b.Position = UDim2.fromOffset(12, y)
+    b.BackgroundColor3 = Color3.fromRGB(90, 45, 150)
+    b.TextColor3 = Color3.new(1, 1, 1)
+    b.Font = Enum.Font.GothamBold
+    b.TextSize = 14
+    b.Text = text
+    b.Parent = frame
+    Instance.new("UICorner", b)
+    return b
+end
+
+local title = button("TUMBLE | TEST PANEL", 10)
+local status = button("NOCLIP: OFF", 60)
+local mode = button("MODE: HOLD", 105)
+local key = button("KEYBIND: N", 150)
+local close = button("CLOSE", 195)
+
+local function setEnabled(value)
+    enabled = value
+    status.Text = enabled and "NOCLIP: ON" or "NOCLIP: OFF"
+    status.BackgroundColor3 = enabled
+        and Color3.fromRGB(40, 160, 90)
+        or Color3.fromRGB(90, 45, 150)
+end
+
+mode.MouseButton1Click:Connect(function()
+    holdMode = not holdMode
+    setEnabled(false)
+    mode.Text = holdMode and "MODE: HOLD" or "MODE: TOGGLE"
+end)
+
+key.MouseButton1Click:Connect(function()
+    selectingKey = true
+    key.Text = "PRESS A KEY..."
+end)
+
+UIS.InputBegan:Connect(function(input, processed)
+    if processed then return end
+
+    if selectingKey then
+        if input.KeyCode ~= Enum.KeyCode.Unknown then
+            keybind = input.KeyCode
+            key.Text = "KEYBIND: " .. keybind.Name
+            selectingKey = false
+        end
+        return
+    end
+
+    if input.KeyCode == keybind then
+        if holdMode then
+            setEnabled(true)
+        else
+            setEnabled(not enabled)
+        end
+    end
+end)
+
+UIS.InputEnded:Connect(function(input)
+    if holdMode and input.KeyCode == keybind then
+        setEnabled(false)
+    end
+end)
+
+status.MouseButton1Click:Connect(function()
+    if not holdMode then
+        setEnabled(not enabled)
+    end
+end)
+
+player.CharacterAdded:Connect(function()
+    setEnabled(false)
+end)
+
+close.MouseButton1Click:Connect(function()
+    setEnabled(false)
+    gui.Enabled = false
+end)
