@@ -1,0 +1,33 @@
+-- ServerScriptService
+local PhysicsService = game:GetService("PhysicsService")
+local RunService = game:GetService("RunService")
+
+if not RunService:IsStudio() then return end
+
+for _, group in ipairs({"TestWalls", "TestNoclip"}) do
+    pcall(function()
+        PhysicsService:RegisterCollisionGroup(group)
+    end)
+end
+
+PhysicsService:CollisionGroupSetCollidable(
+    "TestWalls", "TestNoclip", false
+)
+
+local function setNoclip(model, enabled)
+    for _, part in ipairs(model:GetDescendants()) do
+        if part:IsA("BasePart") then
+            if enabled then
+                part:SetAttribute(
+                    "OriginalGroup", part.CollisionGroup
+                )
+                part.CollisionGroup = "TestNoclip"
+            else
+                part.CollisionGroup =
+                    part:GetAttribute("OriginalGroup")
+                    or "Default"
+                part:SetAttribute("OriginalGroup", nil)
+            end
+        end
+    end
+end
