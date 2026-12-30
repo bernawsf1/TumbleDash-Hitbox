@@ -1,0 +1,110 @@
+local Players = game:GetService("Players")
+local UIS = game:GetService("UserInputService")
+
+local player = Players.LocalPlayer
+local active = false
+local hold = true
+local keybind = Enum.KeyCode.N
+local selecting = false
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "ControlPanel"
+gui.ResetOnSpawn = false
+gui.Parent = player:WaitForChild("PlayerGui")
+
+local frame = Instance.new("Frame")
+frame.Size = UDim2.fromOffset(290, 250)
+frame.Position = UDim2.fromOffset(20, 120)
+frame.BackgroundColor3 = Color3.fromRGB(17, 17, 24)
+frame.BorderSizePixel = 0
+frame.Active = true
+frame.Draggable = true
+frame.Parent = gui
+
+Instance.new("UICorner", frame)
+
+local stroke = Instance.new("UIStroke")
+stroke.Color = Color3.fromRGB(167, 139, 250)
+stroke.Parent = frame
+
+local function button(text, y)
+    local b = Instance.new("TextButton")
+    b.Size = UDim2.fromOffset(266, 36)
+    b.Position = UDim2.fromOffset(12, y)
+    b.BackgroundColor3 = Color3.fromRGB(44, 35, 65)
+    b.TextColor3 = Color3.new(1, 1, 1)
+    b.Font = Enum.Font.GothamBold
+    b.TextSize = 14
+    b.Text = text
+    b.Parent = frame
+    Instance.new("UICorner", b)
+    return b
+end
+
+local title = button("CONTROL PANEL | V1.0", 10)
+local status = button("STATUS: OFF", 55)
+local mode = button("MODE: HOLD", 100)
+local key = button("KEYBIND: N", 145)
+local close = button("CLOSE PANEL", 195)
+
+local function update(value)
+    active = value
+    status.Text = active and "STATUS: ACTIVE" or "STATUS: OFF"
+    status.BackgroundColor3 = active
+        and Color3.fromRGB(30, 150, 90)
+        or Color3.fromRGB(44, 35, 65)
+end
+
+mode.MouseButton1Click:Connect(function()
+    hold = not hold
+    update(false)
+    mode.Text = hold and "MODE: HOLD" or "MODE: TOGGLE"
+end)
+
+key.MouseButton1Click:Connect(function()
+    selecting = true
+    key.Text = "PRESS ANY KEY..."
+    update(false)
+end)
+
+UIS.InputBegan:Connect(function(input, processed)
+    if processed then return end
+
+    if selecting then
+        if input.KeyCode ~= Enum.KeyCode.Unknown then
+            keybind = input.KeyCode
+            key.Text = "KEYBIND: " .. keybind.Name
+            selecting = false
+        end
+        return
+    end
+
+    if input.KeyCode == keybind then
+        if hold then
+            update(true)
+        else
+            update(not active)
+        end
+    end
+end)
+
+UIS.InputEnded:Connect(function(input)
+    if hold and input.KeyCode == keybind then
+        update(false)
+    end
+end)
+
+UIS.WindowFocusReleased:Connect(function()
+    update(false)
+end)
+
+status.MouseButton1Click:Connect(function()
+    if not hold then
+        update(not active)
+    end
+end)
+
+close.MouseButton1Click:Connect(function()
+    update(false)
+    gui.Enabled = false
+end)
